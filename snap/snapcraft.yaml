@@ -251,11 +251,17 @@ parts:
   # ggml-cpu's copies in the default partition.
   # amd64-only: the build no-ops on other arches, leaving the organize keys
   # with nothing to match, so the hip component is empty there.
+  # Only opt/rocm is staged. The rocm-inference snap's other files, such as
+  # usr/share/doc from its bundled Debian packages, collide with archive
+  # packages that other parts stage (ggml-cpu's libgomp1 pulls gcc-16-base).
+  # Nothing outside opt/rocm is consumed.
   rocm-libs:
     plugin: nil
     stage-snaps:
       - on amd64 to amd64:
         - rocm-inference/latest/stable
+    stage:
+      - opt/rocm
     prime:
       - -opt/rocm
   ggml-hip:
