@@ -262,6 +262,12 @@ parts:
         - rocm-inference/latest/stable
     stage:
       - opt/rocm
+    # arm64 stages no snap, so install/opt does not exist and the stage
+    # filter would fail on it.
+    override-stage: |
+      if [ -d "$CRAFT_PART_INSTALL/opt/rocm" ]; then
+        craftctl default
+      fi
     prime:
       - -opt/rocm
   ggml-hip:
