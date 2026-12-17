@@ -262,12 +262,11 @@ parts:
         - rocm-inference/latest/stable
     stage:
       - opt/rocm
-    # arm64 stages no snap, so install/opt does not exist and the stage
-    # filter would fail on it.
+    # arm64 stages no snap, so opt/rocm is missing there and the stage
+    # filter makes snapcraft fail on the absent directory.
     override-stage: |
-      if [ -d "$CRAFT_PART_INSTALL/opt/rocm" ]; then
-        craftctl default
-      fi
+      mkdir -p "$CRAFT_PART_INSTALL/opt/rocm"
+      craftctl default
     prime:
       - -opt/rocm
   ggml-hip:
