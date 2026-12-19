@@ -1,0 +1,9 @@
+summary: llama-cpp.llama serve --help reaches the server code in the unified binary.
+environment:
+  LLAMA_CPP_BACKEND: cpu
+execute: |-
+  set -eu
+  exec &> >(tee "${ARTIFACT_LOG}")
+  llama-cpp.llama serve --help 2>&1
+artifacts:
+  - .

@@ -10,6 +10,8 @@ if [ $# -eq 0 ]; then
   echo "Available subcommands:"
   ls "$SNAP/bin/" | sed -n 's/^llama-/  /p'
   echo
+  echo "For serve/cli/download/service, see: llama-cpp.llama"
+  echo
   echo "Backend: ${backend:-cpu}"
   echo "  Configure persistently: sudo snap set llama-cpp backend={cpu,hip,cuda,vulkan,opencl,sycl,auto}"
   echo "  Override per-run:       LLAMA_CPP_BACKEND=... llama-cpp ..."

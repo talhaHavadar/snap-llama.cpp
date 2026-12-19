@@ -11,6 +11,10 @@ execute: |-
   echo "$out"
   test "$rc" -eq 2
   echo "$out" | grep -q "cuda component is not installed"
+  out=$(llama-cpp.llama version 2>&1) && rc=0 || rc=$?
+  echo "$out"
+  test "$rc" -eq 2
+  echo "$out" | grep -q "cuda component is not installed"
 artifacts:
   - .
 restore: |
