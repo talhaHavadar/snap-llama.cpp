@@ -61,6 +61,40 @@ llama-cpp cli -hf hugging-quants/Llama-3.2-1B-Instruct-Q8_0-GGUF
 llama-cpp cli --list-devices
 ```
 
+## Unified `llama` binary
+
+`llama-cpp.llama` runs upstream's unified `llama` binary. Use it for
+`serve`, `cli`, `download` and `service`:
+
+```bash
+llama-cpp.llama serve
+llama-cpp.llama cli -hf hugging-quants/Llama-3.2-1B-Instruct-Q8_0-GGUF
+llama-cpp.llama download -hf hugging-quants/Llama-3.2-1B-Instruct-Q8_0-GGUF
+
+# Background router
+llama-cpp.llama service start --port 18080
+llama-cpp.llama service status
+llama-cpp.llama service stop
+```
+
+To type `llama` instead, run `sudo snap alias llama-cpp.llama llama`.
+`llama-cpp.llama help all` lists the hidden subcommands such as
+`completion` and `bench`.
+
+Backend selection (snap config and `LLAMA_CPP_BACKEND`) applies to both
+`llama-cpp` and `llama-cpp.llama`.
+
+These tools are not in the unified binary and still need
+`llama-cpp <tool>`: `mtmd-cli`, `tokenize`, `gguf-split`, `imatrix`,
+`export-lora`, `cvector-generator`, `tts`, `connect`, `results`, and
+`rpc-server` if it is built.
+
+Service state (`service.json`, `service.lock`, `service.sock`,
+`service.log`) lives in `$SNAP_USER_DATA/.config/llama.cpp/`, which is
+`~/snap/llama-cpp/<rev>/.config/llama.cpp/`. The path is per revision and
+snapd copies it on refresh. A started service does not survive a refresh,
+logout or reboot.
+
 ## Architecture
 
 The snap is split into a CPU main snap plus optional GPU backend snap

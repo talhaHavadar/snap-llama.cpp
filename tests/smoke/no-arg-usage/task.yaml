@@ -5,5 +5,6 @@ execute: |-
   out=$(llama-cpp 2>&1) && rc=0 || rc=$?
   echo "$out"
   test "$rc" -eq 1
+  echo "$out" | grep -q "llama-cpp.llama"
 artifacts:
   - .
