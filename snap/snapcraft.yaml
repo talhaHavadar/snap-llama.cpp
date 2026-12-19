@@ -151,9 +151,11 @@ parts:
     plugin: dump
     source: scripts
     stage:
+      - bin/backend.sh
       - bin/cli-wrapper
       - bin/server-wrapper
     organize:
+      backend.sh: bin/backend.sh
       cli.sh: bin/cli-wrapper
       server.sh: bin/server-wrapper
   # --- ggml: CPU + loader libs, lives in the main snap --------------------
