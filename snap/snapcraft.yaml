@@ -29,6 +29,7 @@ description: |
 
     llama-cpp.llama serve
     llama-cpp.llama cli -hf <repo>
+    llama-cpp.llama download -hf <repo>
     llama-cpp.llama service start --port 18080
     llama-cpp.llama service status
     llama-cpp.llama service stop
@@ -37,6 +38,12 @@ description: |
   mtmd-cli, tokenize, gguf-split, imatrix, export-lora, cvector-generator,
   tts, connect and results tools are not in the unified binary. Run them as
   "llama-cpp <tool>".
+
+  Service state (service.json, service.lock, service.sock, service.log) is
+  in $SNAP_USER_DATA/.config/llama.cpp/, which is
+  ~/snap/llama-cpp/<rev>/.config/llama.cpp/. The path is per revision and
+  snapd copies it on refresh. A started service does not survive a
+  refresh, logout or reboot.
 
   The llama.cpp web server can also be run using the llama-cpp.server app. This
   is disabled by default but can be enabled by running:

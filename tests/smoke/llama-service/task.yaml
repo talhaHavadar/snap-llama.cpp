@@ -1,11 +1,28 @@
-summary: llama-cpp.llama service start, status and stop work under the snap.
+summary: llama-cpp.llama service start, status and stop work under strict confinement.
+# The project prepare installs with --devmode, which hides AppArmor and
+# seccomp denials. This task reinstalls the snap strictly confined, so it
+# runs only where no GPU component would be lost by the reinstall.
+systems: [ubuntu-*]
 environment:
   LLAMA_CPP_BACKEND: cpu
   PORT: "18080"
+prepare: |
+  set -eu
+  snap remove --purge llama-cpp
+  if [ "${SPREAD_USE_LOCAL_SNAP:-0}" = "1" ]; then
+    local_snap=$(ls "$SPREAD_PATH"/local-snap/llama-cpp_*.snap | head -n1)
+    snap install --dangerous "$local_snap"
+  else
+    snap install llama-cpp --channel="${CHANNEL:-latest/edge}"
+  fi
+  test "$(snap list llama-cpp | awk 'NR==2 {print $NF}')" != "devmode"
+  snap connect llama-cpp:process-control
+  snap connect llama-cpp:accel || true
 execute: |-
   set -u
   exec &> >(tee "${ARTIFACT_LOG}")
   state="$HOME/snap/llama-cpp/current/.config/llama.cpp"
+  start=$(date '+%Y-%m-%d %H:%M:%S')
 
   out=$(llama-cpp.llama service start --port "$PORT" 2>&1) && rc=0 || rc=$?
   echo "$out"
@@ -28,7 +45,18 @@ execute: |-
   echo "$out"
   test "$rc" -eq 1
   echo "$out" | grep -q "service is not running"
+
+  denials=$(journalctl -k --since "$start" --no-pager \
+    | grep -E 'apparmor="DENIED"|SECCOMP' | grep 'snap.llama-cpp.llama' || true)
+  echo "$denials"
+  test -z "$denials"
 restore: |
   llama-cpp.llama service stop || true
+  snap remove --purge llama-cpp || true
+  if [ "${SPREAD_USE_LOCAL_SNAP:-0}" = "1" ]; then
+    snap install --dangerous --devmode "$(ls "$SPREAD_PATH"/local-snap/llama-cpp_*.snap | head -n1)"
+  else
+    snap install llama-cpp --channel="${CHANNEL:-latest/edge}" --devmode
+  fi
 artifacts:
   - .
