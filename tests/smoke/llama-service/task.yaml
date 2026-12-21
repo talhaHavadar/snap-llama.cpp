@@ -46,8 +46,13 @@ execute: |-
   test "$rc" -eq 1
   echo "$out" | grep -q "service is not running"
 
-  denials=$(journalctl -k --since "$start" --no-pager \
-    | grep -E 'apparmor="DENIED"|SECCOMP' | grep 'snap.llama-cpp.llama' || true)
+  # AppArmor records carry the snap profile name. Seccomp records do not,
+  # so match them by the executable path under the snap mount.
+  journalctl -k --since "$start" --no-pager > kernel.log || {
+    echo "cannot read the kernel journal"
+    exit 1
+  }
+  denials=$(grep -E 'apparmor="DENIED".*profile="snap\.llama-cpp\.|(SECCOMP|type=1326).*exe="[^"]*/snap/llama-cpp/' kernel.log || true)
   echo "$denials"
   test -z "$denials"
 restore: |
