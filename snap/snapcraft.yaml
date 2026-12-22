@@ -23,6 +23,28 @@ description: |
 
     LLAMA_CPP_BACKEND=cpu llama-cpp cli ...
 
+  The unified llama binary is available as llama-cpp.llama. It has the
+  serve, cli, download and service subcommands and uses the same backend
+  selection as llama-cpp:
+
+    llama-cpp.llama serve
+    llama-cpp.llama cli -hf <repo>
+    llama-cpp.llama download -hf <repo>
+    llama-cpp.llama service start --port 18080
+    llama-cpp.llama service status
+    llama-cpp.llama service stop
+
+  Run "sudo snap alias llama-cpp.llama llama" to type llama instead. The
+  mtmd-cli, tokenize, gguf-split, imatrix, export-lora, cvector-generator,
+  tts, connect and results tools are not in the unified binary. Run them as
+  "llama-cpp <tool>".
+
+  Service state (service.json, service.lock, service.sock, service.log) is
+  in $SNAP_USER_DATA/.config/llama.cpp/, which is
+  ~/snap/llama-cpp/<rev>/.config/llama.cpp/. The path is per revision and
+  snapd copies it on refresh. A started service does not survive a
+  refresh, logout or reboot.
+
   The llama.cpp web server can also be run using the llama-cpp.server app. This
   is disabled by default but can be enabled by running:
 
@@ -139,6 +161,10 @@ apps:
       # llama.cpp pins worker threads with sched_setaffinity. Without this
       # application fails to init.
       - process-control
+  llama:
+    command: bin/unified-wrapper
+    extensions: *extensions
+    plugs: *plugs
   server:
     command: bin/server-wrapper
     daemon: simple
@@ -154,9 +180,11 @@ parts:
       - bin/backend.sh
       - bin/cli-wrapper
       - bin/server-wrapper
+      - bin/unified-wrapper
     organize:
       backend.sh: bin/backend.sh
       cli.sh: bin/cli-wrapper
+      llama.sh: bin/unified-wrapper
       server.sh: bin/server-wrapper
   # --- ggml: CPU + loader libs, lives in the main snap --------------------
   # Builds llama.cpp's bundled ggml/ subdirectory standalone with the
@@ -243,8 +271,13 @@ parts:
     # without needing $SNAP/usr/bin. The libs stay at their multi-arch
     # paths — snap-confine + the LD_LIBRARY_PATH set in `environment:`
     # take care of the rest.
+    # The unified `llama` binary goes to bin/ too. The loader scans the
+    # executable's directory for libggml-cpu*.so, and `llama service start`
+    # and router children re-exec /proc/self/exe, which must be
+    # $SNAP/bin/llama.
     organize:
       usr/bin/llama-*: bin/
+      usr/bin/llama: bin/
   # --- ggml HIP backend, organised into the `hip` component ----------------
   # Same upstream source-tag as ggml-cpu for ABI compatibility. Only
   # libggml-hip.so + ROCm runtime libs are routed into the component; the

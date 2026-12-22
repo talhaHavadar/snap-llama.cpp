@@ -1,0 +1,14 @@
+summary: llama-cpp.llama with no args exits 0 and lists the commands.
+environment:
+  LLAMA_CPP_BACKEND: cpu
+execute: |-
+  set -u
+  exec &> >(tee "${ARTIFACT_LOG}")
+  out=$(llama-cpp.llama 2>&1) && rc=0 || rc=$?
+  echo "$out"
+  test "$rc" -eq 0
+  for c in serve cli download service; do
+    echo "$out" | grep -qw "$c"
+  done
+artifacts:
+  - .

@@ -1,0 +1,11 @@
+summary: llama-cpp.llama version exits 0 and prints a version.
+environment:
+  LLAMA_CPP_BACKEND: cpu
+execute: |-
+  set -eu
+  exec &> >(tee "${ARTIFACT_LOG}")
+  out=$(llama-cpp.llama version 2>&1)
+  echo "$out"
+  echo "$out" | grep -q "version:"
+artifacts:
+  - .
