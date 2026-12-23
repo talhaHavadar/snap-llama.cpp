@@ -408,13 +408,20 @@ parts:
   # libvulkan1 is the only runtime dep — the Vulkan loader (libvulkan.so.1)
   # itself is vendor-agnostic; the actual GPU ICD (.so) comes from the host
   # via the `opengl` plug (snapd maps /var/lib/snapd/lib/gl into the snap).
+  # The backend compiles shaders at runtime through a vendored Shaderc. The
+  # build step downloads shaderc, glslang, SPIRV-Tools and SPIRV-Headers from
+  # codeload.github.com, pinned by sha256 in upstream
+  # ggml/src/ggml-vulkan/cmake/shaderc/sources.json. The part needs network
+  # during the build and takes longer than before. python3 is required by the
+  # Shaderc build. For an offline build, pass
+  # -DGGML_VULKAN_SHADERC_SOURCE_DIR=<path> pointing at a Shaderc checkout
+  # prepared with `python3 utils/git-sync-deps`.
   ggml-vulkan:
     <<: *ggml-backend
     build-packages:
       - libvulkan-dev
-      - glslc
-      - spirv-headers
       - pkg-config
+      - python3
     stage-packages:
       - libvulkan1
     cmake-parameters:
