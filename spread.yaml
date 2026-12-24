@@ -24,7 +24,7 @@ backends:
     discard: echo "Discarding $SPREAD_SYSTEM..."
     allocate: |
       echo "Allocating $SPREAD_SYSTEM..."
-      ADDRESS 10.17.99.227:22
+      ADDRESS 10.17.99.228:22
     systems:
       - hip-gfx-1201:
           username: github
